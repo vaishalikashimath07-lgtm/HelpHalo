@@ -6,8 +6,10 @@ import SosButton from './components/SosButton';
 import QuickActionCard from './components/QuickActionCard';
 import SafetyStatus from './components/SafetyStatus';
 import Footer from './components/Footer';
+import LoginPage from './components/LoginPage';
 
 export default function App() {
+  const [user, setUser] = useState(null);
   const [sosActive, setSosActive] = useState(false);
   const [actions, setActions] = useState({
     instantAlerts: false,
@@ -52,9 +54,20 @@ export default function App() {
     },
   ];
 
+  if (!user) {
+    return <LoginPage onLogin={setUser} />;
+  }
+
   return (
     <div id="top" className="min-h-screen bg-[#070709] text-white">
-      <Navbar sosActive={sosActive} />
+      <Navbar
+        sosActive={sosActive}
+        userName={user.name}
+        onLogout={() => {
+          setSosActive(false);
+          setUser(null);
+        }}
+      />
 
       <main className="relative overflow-hidden">
         {/* Subtle top radial charcoal/crimson ambience */}
@@ -69,7 +82,7 @@ export default function App() {
             <div className="text-center lg:col-span-7 lg:text-left">
               <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950/90 px-3.5 py-1.5 text-xs font-medium text-zinc-300">
                 <ShieldCheck className="h-3.5 w-3.5 text-red-500" />
-                <span>Intelligent Personal Protection</span>
+                <span>Welcome back, {user.name}</span>
               </div>
 
               <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-6xl">
