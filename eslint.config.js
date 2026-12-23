@@ -25,4 +25,12 @@ export default defineConfig([
       globals: globals.node,
     },
   },
+  {
+    files: ['backend/**/*.js'],
+    extends: [js.configs.recommended],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: globals.node,
+    },
+  },
 ])
