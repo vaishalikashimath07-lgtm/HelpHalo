@@ -32,8 +32,23 @@ HelpHalo creates a space where people can post assistance requests, offer reward
 | Build Tool | Vite |
 | Language | JavaScript |
 | Styling | Tailwind CSS |
-| Backend | In development |
-| Database | In development |
+| Backend | Node.js HTTP API (`server/`) |
+| Database | SQLite (`node:sqlite`) |
+
+### ✦ Getting Started
+
+Run the frontend and backend together in development:
+
+```bash
+npm run dev:all
+```
+
+Or build the frontend and serve the complete app from the Node.js server:
+
+```bash
+npm run build
+npm start
+```
 
 ### ✦ Our Vision
 

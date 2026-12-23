@@ -17,7 +17,7 @@ export default function Footer() {
         </div>
 
         <p className="text-center text-zinc-500 sm:text-right">
-          Personal Safety Technology Interface · Frontend Preview
+          Personal Safety Technology Platform · Connected API
         </p>
       </div>
     </footer>

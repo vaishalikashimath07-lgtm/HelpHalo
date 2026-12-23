@@ -9,14 +9,16 @@ export default function QuickActionCard({
   description,
   statusLabel,
   active,
+  disabled = false,
   onToggle,
 }) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onToggle}
       aria-pressed={active}
-      className={`group flex w-full cursor-pointer flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 ${
+      className={`group flex w-full cursor-pointer flex-col justify-between rounded-2xl border p-6 text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/70 disabled:cursor-wait disabled:opacity-75 ${
         active
           ? 'border-red-500/45 bg-zinc-900/90 shadow-[0_0_30px_rgba(239,68,68,0.08)]'
           : 'border-zinc-800/90 bg-[#0d0d10] hover:border-zinc-700 hover:bg-zinc-900/65'
@@ -60,7 +62,7 @@ export default function QuickActionCard({
 
       <div className="mt-6 flex items-center justify-between border-t border-zinc-800/80 pt-4 text-xs font-medium">
         <span className={active ? 'text-red-400' : 'text-zinc-400 group-hover:text-zinc-200'}>
-          {active ? 'Active in preview' : 'Tap to activate'}
+          {active ? 'Active · Synced' : 'Tap to activate'}
         </span>
         <ChevronRight
           className={`h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 ${

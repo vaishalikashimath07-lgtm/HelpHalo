@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, IdCard, Phone, ShieldCheck } from 'lucide-react';
 import { HelpHaloMark } from './Navbar';
+import { authApi } from '../lib/api';
 
 const ID_PROOF_TYPES = [
   'Aadhaar Card',
@@ -11,16 +12,17 @@ const ID_PROOF_TYPES = [
 ];
 
 /**
- * Clean, uncomplicated sign-in screen using mobile number and identity proof.
- * Frontend-only authentication preview matching HelpHalo's dark safety-tech theme.
+ * Clean, uncomplicated sign-in screen connected to HelpHalo's backend API
+ * using mobile number and identity proof verification.
  */
 export default function LoginPage({ onLogin }) {
   const [mobile, setMobile] = useState('');
   const [idType, setIdType] = useState(ID_PROOF_TYPES[0]);
   const [idNumber, setIdNumber] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const digitsOnly = mobile.replace(/\D/g, '');
     const trimmedId = idNumber.trim();
@@ -36,23 +38,32 @@ export default function LoginPage({ onLogin }) {
     }
 
     setError('');
-    const maskedMobile = `••••• ${digitsOnly.slice(-4)}`;
-    onLogin({
-      name: maskedMobile,
-      mobile: mobile.trim(),
-      idType,
-      idNumber: trimmedId,
-    });
+    setSubmitting(true);
+    try {
+      const user = await authApi.login({
+        mobile: mobile.trim(),
+        idType,
+        idNumber: trimmedId,
+      });
+      onLogin(user);
+    } catch (err) {
+      setError(err.message || 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleDemoLogin = () => {
+  const handleDemoLogin = async () => {
     setError('');
-    onLogin({
-      name: 'Vaishali',
-      mobile: '+91 98765 43210',
-      idType: 'Aadhaar Card',
-      idNumber: 'XXXX-XXXX-4321',
-    });
+    setSubmitting(true);
+    try {
+      const user = await authApi.demoLogin();
+      onLogin(user);
+    } catch (err) {
+      setError(err.message || 'Unable to start demo session.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -96,10 +107,11 @@ export default function LoginPage({ onLogin }) {
                 id="login-mobile"
                 type="tel"
                 autoComplete="tel"
+                disabled={submitting}
                 value={mobile}
                 onChange={(e) => setMobile(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white placeholder-zinc-600 transition-colors focus:border-red-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white placeholder-zinc-600 transition-colors focus:border-red-500/60 focus:outline-none disabled:opacity-60"
               />
             </div>
           </div>
@@ -115,9 +127,10 @@ export default function LoginPage({ onLogin }) {
               <ShieldCheck className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-500" />
               <select
                 id="login-id-type"
+                disabled={submitting}
                 value={idType}
                 onChange={(e) => setIdType(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white transition-colors focus:border-red-500/60 focus:outline-none"
+                className="w-full appearance-none rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white transition-colors focus:border-red-500/60 focus:outline-none disabled:opacity-60"
               >
                 {ID_PROOF_TYPES.map((type) => (
                   <option key={type} value={type} className="bg-[#0a0a0d]">
@@ -140,10 +153,11 @@ export default function LoginPage({ onLogin }) {
               <input
                 id="login-id-number"
                 type="text"
+                disabled={submitting}
                 value={idNumber}
                 onChange={(e) => setIdNumber(e.target.value)}
                 placeholder={`Enter ${idType} number`}
-                className="w-full rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white placeholder-zinc-600 transition-colors focus:border-red-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-zinc-800 bg-[#08080a] py-2.5 pr-4 pl-10 text-sm text-white placeholder-zinc-600 transition-colors focus:border-red-500/60 focus:outline-none disabled:opacity-60"
               />
             </div>
           </div>
@@ -159,9 +173,10 @@ export default function LoginPage({ onLogin }) {
 
           <button
             type="submit"
-            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(220,38,38,0.25)] transition-colors hover:bg-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+            disabled={submitting}
+            className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(220,38,38,0.25)] transition-colors hover:bg-red-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <span>Verify &amp; Sign In</span>
+            <span>{submitting ? 'Verifying...' : 'Verify & Sign In'}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
@@ -177,14 +192,15 @@ export default function LoginPage({ onLogin }) {
 
         <button
           type="button"
+          disabled={submitting}
           onClick={handleDemoLogin}
-          className="mt-4 w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white"
+          className="mt-4 w-full cursor-pointer rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           Continue with Demo Account
         </button>
 
         <p className="mt-6 text-center text-[11px] text-zinc-500">
-          Frontend preview · No backend verification connected
+          Secured by HelpHalo API · Persistent SQLite Session
         </p>
       </div>
     </div>
